@@ -1,0 +1,9 @@
+trial,spot,spot_name,away_from_straws_cm,side_cm,pad,round,node1_before_mV,node1_highest_mV,node2_before_mV,node2_highest_mV,node3_before_mV,node3_highest_mV,notes
+Q01,FL,far left,20,4 left,alcohol,6,,,,,,,
+Q02,NR,near right,7,4 right,alcohol,6,,,,,,,
+Q03,NL,near left,7,4 left,alcohol,6,,,,,,,
+Q04,FR,far right,27,4 right,alcohol,6,,,,,,,
+Q05,NL,near left,7,4 left,alcohol,7,,,,,,,
+Q06,FR,far right,27,4 right,alcohol,7,,,,,,,
+Q07,FL,far left,20,4 left,alcohol,7,,,,,,,
+Q08,NR,near right,7,4 right,alcohol,7,,,,,,,

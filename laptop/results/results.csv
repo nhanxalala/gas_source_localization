@@ -1,0 +1,15 @@
+trial,spot,spot_name,away_from_straws_cm,side_cm,pad,round,node1_before_mV,node1_highest_mV,node2_before_mV,node2_highest_mV,node3_before_mV,node3_highest_mV,notes,fan_percent,finished_at
+P01,NL,near left,7,4 left,water,1,1994,2004,1506,1518,2172,2180,Water,100,2026-12-25 14:38:35
+P02,FR,far right,27,4 right,alcohol,1,1970,1950,1514,1522,2191,2292,,100,2026-12-25 14:49:09
+P03,FL,far left,20,4 left,alcohol,1,1974,1993,1504,1814,2198,2423,,100,2026-12-25 14:52:02
+P04,NR,near right,7,4 right,alcohol,1,1990,2291,1514,1540,2208,2321,,100,2026-12-25 14:54:45
+P05,NL,near left,7,4 left,alcohol,1,1996,2016,1502,1738,2187,2372,,100,2026-12-25 14:57:18
+P06,FL,far left,20,4 left,alcohol,2,1992,1996,1502,1956,2188,2348,,100,2026-12-25 15:00:25
+P07,NR,near right,7,4 right,alcohol,2,1896,2058,1331,1368,2099,2194,,,2026-12-25 15:47:47
+P08,NL,near left,7,4 left,alcohol,2,1859,1884,1325,1482,2020,2171,,,2026-12-25 15:50:45
+P09,FR,far right,27,4 right,alcohol,2,1842,1841,1320,1358,2007,2206,,,2026-12-25 15:53:38
+P10,NL,near left,7,4 left,alcohol,3,1812,1832,1314,1401,2012,2128,,,2026-12-25 15:57:06
+P11,NR,near right,7,4 right,alcohol,3,1804,2033,1318,1327,1995,2100,,,2026-12-25 16:00:59
+P12,FL,far left,20,4 left,alcohol,3,1785,1795,1312,1572,1973,2092,,,2026-12-25 16:03:49
+P13,FR,far right,27,4 right,alcohol,3,1777,1796,1314,1391,1970,2270,,,2026-12-25 16:07:53
+P14,FR,far right,27,4 right,water,2,1798,1770,1324,1339,2021,2055,,,2026-12-25 16:13:23

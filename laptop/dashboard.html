@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas source localization</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;
+ --n1:#257de0;--n2:#f47230;--n3:#00b894;--good:#0aac23;--crit:#dc3c3d;--hit:220,60,61}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;
+ --grid:#303030;--axis:#474747;--n1:#338ced;--n2:#e76624;--n3:#00a888}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:16px}
+h1{font-size:20px;margin:0}h2{font-size:14px;margin:0 0 10px}.sub{color:var(--ink2);font-size:13px}
+section{background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:16px;min-width:0}
+.cols{display:grid;grid-template-columns:2fr 3fr;gap:16px}.stack{display:grid;gap:16px;align-content:start}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+#verdict{display:flex;gap:12px;align-items:center;min-height:56px;margin-bottom:12px}
+#verdict b{font-size:24px;line-height:1.2;display:block}
+.icon{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:13px system-ui,"Segoe UI",sans-serif}svg text.dim{fill:var(--ink2);font-size:12px}
+#map{max-width:420px;margin:0 auto}
+.nodes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.nodes strong{display:block;font-size:22px;line-height:1.3}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{color:var(--ink2);font-weight:500;text-align:left}
+td,th{padding:5px 8px 5px 0;border-top:1px solid var(--grid)}thead th{border-top:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:4px;font-size:12px;white-space:pre;display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Gas source localization</h1><span class="sub" id="conn">Connecting</span></header>
+<div class="cols">
+ <section>
+  <div id="verdict" aria-live="polite"><span class="icon" id="vi"></span><div><b id="vt"></b><span class="sub" id="vs"></span></div></div>
+  <svg id="map" viewBox="0 0 400 560" role="img" aria-label="Rig seen from above, with the zone where the gas is"></svg>
+ </section>
+ <div class="stack">
+  <section><h2>Nodes now</h2><div class="nodes" id="nodes"></div></section>
+  <section><h2>Rise above the normal level, last 2 minutes (mV)</h2>
+   <svg id="chart" viewBox="0 0 600 240" role="img" aria-label="Rise of each node over time"></svg></section>
+  <section><h2>Gas found since the program started</h2><table><thead><tr><th>Start</th><th>End</th><th>Zone</th><th>Highest rise, node 1 / 2 / 3 (mV)</th></tr></thead><tbody id="rows"></tbody></table></section>
+ </div>
+</div>
+</main>
+<div id="tip"></div>
+<script>
+const $=i=>document.getElementById(i),N=[1,2,3],col=n=>`var(--n${n})`,cap=z=>z[0].toUpperCase()+z.slice(1);
+// Real rig in cm: x = right of the centre line, y = distance from the straws.
+const NODE={1:[5,20],2:[-5,28],3:[0,33]},ZONES={"near left":[-9,0,0,13.5],"far left":[-9,0,13.5,36],"near right":[0,9,0,17],"far right":[0,9,17,36]};
+let S=null;
+function map(s){
+  const X=x=>200+x*19,Y=y=>470-y*12.5;let h="";
+  for(const [z,[a,b,c,d]] of Object.entries(ZONES)){const on=s.zone===z;
+    h+=`<rect x="${X(a)+1}" y="${Y(d)+1}" width="${(b-a)*19-2}" height="${(d-c)*12.5-2}" fill="${on?"rgba(var(--hit),.28)":"none"}" stroke="${on?"var(--crit)":"var(--axis)"}" stroke-width="${on?3:1}"/>
+    <text x="${X(a)+12}" y="${Y(c)-14}" style="font-weight:600">${cap(z)}${on?" ⚠":""}</text>`}
+  N.forEach(n=>{const[x,y]=NODE[n],r=s.last&&s.last[n-1]>=s.gas_on;
+    if(r)h+=`<circle cx="${X(x)}" cy="${Y(y)}" r="17" fill="none" stroke="var(--crit)" stroke-width="2"/>`;
+    h+=`<circle cx="${X(x)}" cy="${Y(y)}" r="11" fill="${col(n)}" stroke="var(--surface)" stroke-width="2"/><text x="${X(x)}" y="${Y(y)+33}" text-anchor="middle">Node ${n}</text>`});
+  h+=`<rect x="${X(-6)}" y="478" width="${12*19}" height="26" rx="3" fill="none" stroke="var(--axis)"/><text class="dim" x="200" y="495" text-anchor="middle">straws</text>
+  <path d="M200 545v-30m-6 8l6 -8l6 8" fill="none" stroke="var(--ink2)" stroke-width="2"/><text class="dim" x="214" y="541">fan</text>`;
+  $("map").innerHTML=h}
+const L=42,R=535,T=10,B=200,XT=i=>L+i*(R-L)/119;
+function chart(s){
+  const H=s.history,off=120-H.length,v=H.filter(Boolean).flat(),max=Math.max(100,...v)*1.08,Y=q=>B-Math.max(0,q)/max*(B-T);let h="";
+  const step=[25,50,100,200,500,1000].find(t=>max/t<=5)||1000;
+  for(let q=0;q<=max;q+=step)h+=`<line x1="${L}" x2="${R}" y1="${Y(q)}" y2="${Y(q)}" stroke="${q?"var(--grid)":"var(--axis)"}"/><text class="dim" x="${L-7}" y="${Y(q)+4}" text-anchor="end">${q}</text>`;
+  [120,90,60,30].forEach(t=>h+=`<text class="dim" x="${XT(120-t)}" y="${B+18}" text-anchor="middle">${t}</text>`);
+  h+=`<text class="dim" x="${XT(119)}" y="${B+18}" text-anchor="middle">now</text><text class="dim" x="${(L+R)/2}" y="${B+36}" text-anchor="middle">seconds ago</text>
+  <line x1="${L}" x2="${R}" y1="${Y(s.gas_on)}" y2="${Y(s.gas_on)}" stroke="var(--crit)" stroke-dasharray="4 4"/><text class="dim" x="${L+4}" y="${Y(s.gas_on)-5}">gas above this line</text>`;
+  const ends=[];
+  N.forEach((n,j)=>{let d="",pen=0;H.forEach((q,i)=>{if(!q){pen=0;return}d+=`${pen?"L":"M"}${XT(i+off).toFixed(1)} ${Y(q[j]).toFixed(1)}`;pen=1});
+    h+=`<path d="${d}" fill="none" stroke="${col(n)}" stroke-width="2" stroke-linejoin="round"/>`;
+    if(H.at(-1))ends.push({n,y:Y(H.at(-1)[j])})});
+  ends.sort((a,b)=>a.y-b.y);ends.forEach((e,i)=>{if(i)e.y=Math.max(e.y,ends[i-1].y+15)});
+  const over=ends.length?Math.max(0,ends.at(-1).y-B):0;
+  ends.forEach(e=>h+=`<circle cx="${R+10}" cy="${e.y-over}" r="4" fill="${col(e.n)}"/><text x="${R+18}" y="${e.y-over+4}">Node ${e.n}</text>`);
+  h+=`<line id="hair" y1="${T}" y2="${B}" stroke="var(--axis)" visibility="hidden"/>`;$("chart").innerHTML=h}
+$("chart").onpointermove=e=>{if(!S)return;const b=$("chart").getBoundingClientRect(),i=Math.round(((e.clientX-b.left)/b.width*600-L)/(R-L)*119),q=S.history[i-(120-S.history.length)];
+  if(!q){$("tip").style.display="none";return}
+  const l=$("hair");l.setAttribute("x1",XT(i));l.setAttribute("x2",XT(i));l.setAttribute("visibility","visible");
+  $("tip").textContent=`${119-i} s ago\n`+N.map((n,j)=>`Node ${n}  ${q[j]>0?"+":""}${q[j]} mV`).join("\n");
+  Object.assign($("tip").style,{display:"block",left:Math.min(e.clientX+14,innerWidth-140)+"px",top:e.clientY+14+"px"})};
+$("chart").onpointerleave=()=>{$("tip").style.display="none";$("hair")?.setAttribute("visibility","hidden")};
+function draw(s){
+  const off=N.filter(n=>!s.nodes[n]);s.last=off.length?null:s.history.at(-1);if(off.length)s.zone=null;
+  $("conn").textContent=off.length?"":"All 3 nodes connected";
+  const v=off.length?["…","var(--ink2)","Waiting for node "+off.join(", "),"Check its power and the Wi-Fi"]
+   :s.state==="learning"?["…","var(--ink2)","Learning the normal level","Keep alcohol away for about 30 seconds"]
+   :s.state==="clean"?["✓","var(--good)","No gas","All nodes are near their normal level"]
+   :s.zone?["!","var(--crit)","Gas: "+s.zone,"Also shown on node 2's LCD"]:["!","var(--crit)","Gas found","Working out where it is"];
+  $("vi").textContent=v[0];$("vi").style.background=v[1];$("vt").textContent=v[2];$("vs").textContent=v[3];
+  map(s);chart(s);
+  $("nodes").innerHTML=N.map((n,j)=>{const d=s.nodes[n],r=s.last?s.last[j]:null;
+    return `<div><span class="key" style="background:${col(n)}"></span>Node ${n}<strong>${!d?"Offline":r==null?d.mv+" mV":(r>0?"+":"")+r+" mV"}</strong><span class="sub">${!d?"":`reading ${d.mv} mV`+(d.temp==null?"":`<br>${d.temp} °C, ${Math.round(d.hum)}% humidity`)+(d.p==null?"":`<br>TinyML: ${d.gas?"⚠ gas":"no gas"} (${Math.round(d.p*100)}%)`)}</span></div>`}).join("");
+  $("rows").innerHTML=s.events.map(e=>`<tr><td>${e.start}</td><td>${e.end||"now"}</td><td>${e.zone?cap(e.zone):"not located"}</td><td>${e.top.join(" / ")}</td></tr>`).join("")||`<tr><td colspan="4" class="sub">Nothing yet</td></tr>`}
+async function tick(){try{S=await(await fetch("/api/state")).json();draw(S)}catch{$("conn").textContent="The program live_zone.py is not running"}setTimeout(tick,1000)}
+tick();
+</script>
+</body>
+</html>
