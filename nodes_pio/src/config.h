@@ -3,8 +3,8 @@
 
 // Wi-Fi. Leave WIFI_SSID empty to use only the USB cables.
 #define WIFI_SSID  "Vy Thanh"
-#define WIFI_PASS  "0903931287"
-#define LAPTOP_IP  "192.168.100.207"   // run_trials.py --wifi prints the right address
+#define WIFI_PASS  "jdii7"
+#define LAPTOP_IP  "192.000.00.07"   // run_trials.py --wifi prints the right address
 
 // Traffic light: the two signals give 4 combinations (0 to 3). Type t in the Monitor
 // of node 2 to see each one, then write the right numbers here. From Nadine, 25 Dec: 1 yellow, 2 green, 3 red.
